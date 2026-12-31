@@ -12,8 +12,8 @@ android {
         applicationId = "com.xposed.miuiime"
         minSdk = 28
         targetSdk = 34
-        versionCode = 17
-        versionName = "1.19"
+        versionCode = 18
+        versionName = "1.20"
     }
 
     buildTypes {
