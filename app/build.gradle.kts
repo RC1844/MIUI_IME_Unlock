@@ -4,6 +4,9 @@ plugins {
     id("kotlin-android")
 }
 
+// CI 中通过 secrets 提供签名信息，本机构建时保持为空即可
+val releaseKeystore: String? = System.getenv("KEYSTORE_PATH")
+
 android {
     compileSdk = 34
     namespace = "com.xposed.miuiime"
@@ -16,11 +19,23 @@ android {
         versionName = "1.20"
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles("proguard-rules.pro")
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }
     kotlinOptions {
