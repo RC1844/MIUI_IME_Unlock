@@ -27,14 +27,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      # 运行镜像已预装 Android SDK，这里只补装缺失的包，失败不影响后续构建
+      - name: Ensure Android SDK packages
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          (sdkmanager "platforms;android-34" "build-tools;34.0.0" || true)
+          ls "$ANDROID_HOME/platforms" || true
 
       # 可选：仓库配置了 KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
       # 四个 secrets 时，release 包会自动签名（可直接安装）；未配置则输出未签名包
