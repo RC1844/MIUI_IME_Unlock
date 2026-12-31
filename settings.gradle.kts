@@ -12,6 +12,8 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven("https://api.xposed.info/")
+        // EzXHelper 用的是 JitPack 坐标 com.github.kyuubiran:EzXHelper
+        maven("https://jitpack.io")
     }
 }
 
