@@ -1,5 +1,7 @@
 # MIUI IME Unlock
 
+[![Build](https://github.com/VastCoreOS3/MIUI_IME_Unlock/actions/workflows/build.yml/badge.svg)](https://github.com/VastCoreOS3/MIUI_IME_Unlock/actions/workflows/build.yml)
+
 解锁 MIUI 全面屏优化限制
 
 ## 测试环境
@@ -17,6 +19,19 @@ Xposed API Version >= 93
 在作用域勾选需要解除限制的输入法即可，小米定制版也要勾上
 
 超级小爱输入法（`com.xiaomi.type`）同样需要在作用域中勾选
+
+## 构建
+
+推送或手动触发 GitHub Actions 即会自动构建，产物在 workflow 的 Artifacts 中；推送 `v*` 标签时会自动附到 Release。
+
+本地构建：
+
+```
+./gradlew assembleDebug
+./gradlew assembleRelease
+```
+
+release 包只有在仓库 Secrets 里配置了 `KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD` 时才会签名，否则为未签名包（不可直接安装）。
 
 ## 下载
 
@@ -37,6 +52,7 @@ v1.20
     支持超级小爱输入法（com.xiaomi.type）
     超级小爱输入法虽然属于小米自家输入法，但不在系统硬编码的三家定制输入法白名单内，现已改为按需要解锁的输入法处理
     超级小爱输入法自带小爱入口，不再对其替换 isXiaoAiEnable
+    加入 GitHub Actions 构建（debug/release，release 支持 secrets 签名与标签发布）
 
 v1.09
 
