@@ -28,24 +28,13 @@ import org.luckypray.dexkit.DexKitBridge
 
 private const val TAG = "miuiime"
 
-class MainHook : IXposedHookLoadPackage {
-    /**
-     * 小米定制版输入法，系统内部已经硬编码适配，无需强制开启全面屏优化
-     */
-    private val miuiImeList: List<String> = listOf(
-        "com.iflytek.inputmethod.miui",
-        "com.sohu.inputmethod.sogou.xiaomi",
-        "com.baidu.input_mi",
-        "com.miui.catcherpatch",
-    )
+/**
+ * 超级小爱输入法，HyperOS 4 起内置。
+ * 本模块只针对该输入法生效，其他输入法一律跳过。
+ */
+private const val SUPPORTED_IME = "com.xiaomi.type"
 
-    /**
-     * 小米自家输入法，但不在系统硬编码的定制输入法白名单内，仍需像第三方输入法一样强制开启
-     */
-    private val systemImeList: List<String> = listOf(
-        // 超级小爱输入法，HyperOS 4 起内置
-        "com.xiaomi.type",
-    )
+class MainHook : IXposedHookLoadPackage {
     private var navBarColor: Int? = null
 
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
@@ -58,28 +47,24 @@ class MainHook : IXposedHookLoadPackage {
         when (lpparam.packageName) {
             "android" -> startPermissionHook()
             "com.miui.phrase" -> startPackageValidationHook(lpparam)
-            else -> startHook(lpparam)
+            SUPPORTED_IME -> startHook(lpparam)
+            else -> Log.i("Skip unsupported package: ${lpparam.packageName}")
         }
     }
 
     private fun startHook(lpparam: XC_LoadPackage.LoadPackageParam) {
-        // 非小米定制版输入法都需要解锁全面屏优化
-        val needUnlock = !miuiImeList.contains(lpparam.packageName)
-        // 系统自带输入法本身就提供小爱入口，不需要替换 isXiaoAiEnable
-        val isSystemIme = systemImeList.contains(lpparam.packageName)
-        if (needUnlock) {
-            val sInputMethodServiceInjector =
-                loadClassOrNull("android.inputmethodservice.InputMethodServiceInjector")
-                    ?: loadClassOrNull("android.inputmethodservice.InputMethodServiceStubImpl")
+        // 超级小爱输入法不在系统硬编码的定制输入法白名单内，仍需强制解锁全面屏优化
+        val sInputMethodServiceInjector =
+            loadClassOrNull("android.inputmethodservice.InputMethodServiceInjector")
+                ?: loadClassOrNull("android.inputmethodservice.InputMethodServiceStubImpl")
 
-            sInputMethodServiceInjector?.also {
-                ImeInsetsHook.registerManager(it)
-                hookSIsImeSupport(it)
-                if (!isSystemIme) hookIsXiaoAiEnable(it)
-                BottomBarColorHook.setup(it)
-                setPhraseBgColor(it)
-            } ?: Log.e("Failed:Class not found: InputMethodServiceInjector")
-        }
+        sInputMethodServiceInjector?.also {
+            ImeInsetsHook.registerManager(it)
+            hookSIsImeSupport(it)
+            // 超级小爱输入法自带小爱入口，不再替换 isXiaoAiEnable
+            BottomBarColorHook.setup(it)
+            setPhraseBgColor(it)
+        } ?: Log.e("Failed:Class not found: InputMethodServiceInjector")
 
         hookDeleteNotSupportIme(
             "android.inputmethodservice.InputMethodServiceInjector\$MiuiSwitchInputMethodListener",
@@ -110,10 +95,7 @@ class MainHook : IXposedHookLoadPackage {
                 loader
             )?.also {
                 ImeInsetsHook.registerManager(it)
-                if (needUnlock) {
-                    hookSIsImeSupport(it)
-                    if (!isSystemIme) hookIsXiaoAiEnable(it)
-                }
+                hookSIsImeSupport(it)
 
                 // 针对A11的修复切换输入法列表
                 it.getDeclaredMethod("getSupportIme").hookReplace { _ ->
@@ -147,20 +129,6 @@ class MainHook : IXposedHookLoadPackage {
             Log.i("Success:Hook method isImeSupport")
         }.onFailure {
             Log.i("Failed:Hook method isImeSupport")
-            Log.i(it)
-        }
-    }
-
-    /**
-     * 小爱语音输入按钮失效修复
-     *
-     * @param clazz 声明或继承方法的类
-     */
-    private fun hookIsXiaoAiEnable(clazz: Class<*>) {
-        kotlin.runCatching {
-            clazz.getMethod("isXiaoAiEnable").hookReturnConstant(false)
-        }.onFailure {
-            Log.i("Failed:Hook method isXiaoAiEnable")
             Log.i(it)
         }
     }
