@@ -16,9 +16,9 @@ Android 11(R,API 30)
 
 Xposed API Version >= 93
 
-在作用域勾选需要解除限制的输入法即可，小米定制版也要勾上
+本模块**仅支持超级小爱输入法**（`com.xiaomi.type`），不再为讯飞/搜狗/百度/Google 等输入法提供解锁。
 
-超级小爱输入法（`com.xiaomi.type`）同样需要在作用域中勾选
+在作用域勾选 `com.xiaomi.type` 即可；`android`（系统输入法服务）与 `com.miui.phrase`（常用语/剪贴板校验）这两项用于修复切换输入法列表和剪贴板访问，建议一并勾选。
 
 ## 构建
 
@@ -42,10 +42,16 @@ release 包只有在仓库 Secrets 里配置了 `KEYSTORE_BASE64`、`KEYSTORE_PA
 1. 全面屏优化与百度输入法官方版存在兼容问题，这不属于本模块 BUG。
 2. 因为本人在用的是 MIUI12.5、Android11，所以对于其他版本的 MIUI 适配并不完整，存在不可用的可能性。
 3. ~~托盘按钮设置为小爱语音输入时，按钮失效不可用，目前未发现原因，但通过长按选择启动小爱似乎没有问题。~~
-4. 不接受任何为特定输入法适配 xxx 的请求，这不现实不合理。
+4. 本模块已收窄为仅支持超级小爱输入法（`com.xiaomi.type`），其他输入法已被显式排除。
 5. 使用了小白条沉浸模块的系统，可能在部分输入法上无法使用全面屏优化(郑重声明：这事关我屁事)
 
 ## 更新日志
+
+v1.21
+
+    仅支持超级小爱输入法（com.xiaomi.type），其他输入法一律跳过不再 hook
+    作用域精简为 android / com.miui.phrase / com.xiaomi.type
+    删除已无意义的 miuiImeList、systemImeList 与 isXiaoAiEnable 替换逻辑
 
 v1.20
 
