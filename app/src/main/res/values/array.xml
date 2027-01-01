@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 本模块仅支持超级小爱输入法（com.xiaomi.type），不再为其他输入法提供作用域 -->
     <string-array name="HookList">
         <item>android</item>
 <!--        <item>com.android.settings</item>-->
         <item>com.miui.phrase</item>
-        <item>com.iflytek.inputmethod.miui</item>
-        <item>com.sohu.inputmethod.sogou.xiaomi</item>
-        <item>com.baidu.input_mi</item>
-        <item>com.google.android.inputmethod.latin</item>
         <item>com.xiaomi.type</item>
     </string-array>
 </resources>
